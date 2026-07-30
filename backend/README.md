@@ -1,9 +1,33 @@
 # Backend
 
-这个目录用于存放后端代码（如服务器、API、数据库等）。
+This directory contains the backend (server/API) code for the project.
 
-- 技术栈：
-  - 示例：Node.js / Express 或 Python / Flask
-- 配置：将敏感配置放在 `.env`，在仓库中提交 `.env.example` 而不是真实凭据。
+Suggested stack:
+- Node.js + Express
+- or Python + Flask / FastAPI
 
-占位文件，用于创建 `backend/` 目录。
+Recommended structure:
+- src/ — source code
+- tests/ — automated tests
+- package.json or requirements.txt
+- .env.example — example environment variables (never commit real secrets)
+- README.md — this file
+
+Quick start (Node.js example):
+1. Copy example env: `cp .env.example .env`
+2. Install dependencies: `npm install`
+3. Run development server: `npm run dev`
+
+Common tasks:
+- Run tests: `npm test`
+- Lint: `npm run lint`
+- Build (if applicable): `npm run build`
+
+Environment variables
+- Keep sensitive values in `.env` and add `.env` to `.gitignore`.
+- Commit a `.env.example` with placeholder values.
+
+Notes
+- If you prefer completely separate repositories for backend and frontend, consider splitting them into `cont.Beauty-backend` and `cont.Beauty-frontend`. For most small projects, a monorepo with separate folders is fine.
+
+Placeholder file to document the backend directory.
