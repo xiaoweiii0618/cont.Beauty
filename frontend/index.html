@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cont.Beauty · AI Skin Health Tracking</title>
+  <style>
+    :root {
+      --ink: #242421;
+      --muted: #77776f;
+      --line: #e7e5de;
+      --surface: #fffdf9;
+      --paper: #f7f6f1;
+      --sage: #667b68;
+      --sage-dark: #415746;
+      --sage-pale: #e9efe7;
+      --peach: #efb69e;
+      --peach-pale: #faece5;
+      --yellow: #eed17c;
+      --yellow-pale: #fbf4dc;
+      --plum: #8f7890;
+      --plum-pale: #f1ebf1;
+      --radius: 20px;
+      --shadow: 0 14px 40px rgba(48, 52, 42, .06);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; letter-spacing: -.01em; }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 1520px; margin: 0 auto; padding: 28px 38px 42px; }
+    .section-view { display: none; animation: sectionIn .22s ease both; }
+    .section-view.active { display: block; }
+    @keyframes sectionIn { from { opacity: .25; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+    .brand { display: flex; gap: 12px; align-items: center; font-weight: 700; font-size: 13px; }
+    .brand-copy { display: grid; gap: 2px; }
+    .brand-copy strong { font-size: 20px; line-height: 1; letter-spacing: .06em; }
+    .brand-copy small { color: #a39f98; font-size: 11px; font-weight: 500; letter-spacing: .02em; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 50% 50% 50% 12px; transform: rotate(-45deg); background: var(--sage); position: relative; }
+    .brand-mark:after { content: ""; position: absolute; width: 9px; height: 15px; border: 1.5px solid #fff; border-radius: 50%; left: 12px; top: 8px; }
+    .brand-mark span { display: block; transform: rotate(45deg); }
+    .nav { display: flex; gap: 26px; margin-left: auto; margin-right: 36px; align-self: stretch; }
+    .nav button { border: 0; background: none; color: #9d9b96; padding: 8px 5px 12px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .nav button.active { color: var(--sage-dark); font-weight: 800; border-bottom: 2px solid var(--sage-dark); }
+    .profile { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(145deg, #dbb5a7, #986a66); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; }
+    .eyebrow { color: var(--sage); text-transform: uppercase; font-size: 11px; letter-spacing: .13em; font-weight: 800; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 54px); line-height: 1.04; letter-spacing: -.045em; }
+    h2 { font-family: Georgia, serif; font-weight: 400; font-size: 27px; letter-spacing: -.04em; }
+    h3 { font-size: 15px; font-weight: 700; }
+    .muted { color: var(--muted); }
+    .hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 34px; padding: 38px 31px; border-radius: 42px; color: #fffaf2; background: linear-gradient(118deg, #174f43 0%, #1a4b42 62%, #1b5548 100%); box-shadow: 0 18px 30px rgba(45, 76, 62, .16); }
+    .hero-copy { max-width: 670px; }
+    .hero-copy .eyebrow { margin-bottom: 13px; color: #abc7bc; }
+    .hero-copy p { color: #d1ded6; margin-top: 15px; font-size: 15px; max-width: 560px; line-height: 1.55; }
+    .hero h1 { color: #fffaf2; }
+    .hero .primary { background: #fffaf2; color: var(--sage-dark); box-shadow: none; }
+    .primary { border: 0; background: var(--sage-dark); color: #fff; border-radius: 99px; padding: 13px 19px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 7px 18px rgba(65, 87, 70, .18); }
+    .primary:hover { background: #304536; transform: translateY(-1px); }
+    .ghost { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 11px 16px; font-weight: 700; }
+    .ghost:hover { border-color: var(--sage); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 19px 20px 17px; min-height: 118px; box-shadow: var(--shadow); }
+    .kpi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; }
+    .kpi-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .kpi-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: var(--sage-pale); color: var(--sage-dark); font-size: 13px; }
+    .kpi-value { font-family: Georgia, serif; font-size: 34px; letter-spacing: -.05em; line-height: 1; }
+    .kpi-note { color: var(--sage-dark); font-size: 12px; margin-top: 9px; }
+    .delta { color: var(--sage-dark); font-weight: 700; }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, .85fr); gap: 16px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 23px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .panel-head .muted { font-size: 12px; margin-top: 5px; }
+    .trend-toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .metric-button { border: 1px solid var(--line); border-radius: 99px; padding: 8px 12px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 700; }
+    .metric-button.active, .metric-button:hover { border-color: var(--sage); background: var(--sage-pale); color: var(--sage-dark); }
+    .chart-wrap { position: relative; min-height: 260px; }
+    .chart-svg { width: 100%; height: 260px; overflow: visible; }
+    .chart-grid { stroke: #e9e8e2; stroke-width: 1; }
+    .chart-axis { fill: #98988f; font-size: 11px; }
+    .chart-line { fill: none; stroke: var(--sage-dark); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-area { fill: url(#areaFill); opacity: .55; }
+    .chart-dot { fill: var(--surface); stroke: var(--sage-dark); stroke-width: 2.5; }
+    .chart-dot.last { fill: var(--sage-dark); }
+    .chart-caption { display: flex; justify-content: space-between; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .insight { background: var(--sage-dark); color: #f8fbf4; position: relative; overflow: hidden; }
+    .insight:after { content: ""; position: absolute; width: 170px; height: 170px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); right: -72px; top: -68px; box-shadow: 0 0 0 22px rgba(255,255,255,.05), 0 0 0 44px rgba(255,255,255,.035); }
+    .insight .eyebrow { color: #cfe1ce; }
+    .insight h2 { font-size: 28px; margin: 12px 0 14px; max-width: 310px; }
+    .insight p { color: #dbe7d9; line-height: 1.55; max-width: 310px; }
+    .insight-rule { height: 1px; background: rgba(255,255,255,.16); margin: 22px 0 17px; }
+    .insight-stat { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 12px; }
+    .insight-stat strong { font-size: 15px; color: #fff; }
+    .mini-bar { width: 100%; height: 5px; border-radius: 9px; background: rgba(255,255,255,.18); overflow: hidden; margin-top: 6px; }
+    .mini-bar span { display: block; height: 100%; background: var(--yellow); border-radius: inherit; }
+    .insight .ghost { margin-top: 19px; background: transparent; border-color: rgba(255,255,255,.32); color: #fff; }
+    .section { margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 37px 0 16px; }
+    .section-head .muted { margin-top: 5px; font-size: 12px; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .face-stage { height: 232px; border-radius: 15px; position: relative; overflow: hidden; background: linear-gradient(140deg, #e6e0d9, #f7e9dc 58%, #e8d4c6); display: grid; place-items: center; }
+    .face-stage.after { background: linear-gradient(140deg, #dbe6de, #f2ecdc 58%, #dfcdbb); }
+    .face { width: 130px; height: 175px; border-radius: 49% 49% 46% 46%; background: linear-gradient(110deg, #d59b7c, #f0c0a3 48%, #bd806b); position: relative; box-shadow: 15px 18px 25px rgba(97,64,54,.16); }
+    .after .face { background: linear-gradient(110deg, #c9967d, #edbea3 49%, #c38972); }
+    .face:before { content: ""; position: absolute; width: 18px; height: 32px; border-radius: 55% 45%; background: rgba(103, 58, 52, .7); left: 25px; top: 58px; box-shadow: 62px 0 rgba(103, 58, 52, .7); }
+    .face:after { content: ""; position: absolute; width: 31px; height: 11px; border-bottom: 2px solid rgba(112, 62, 53,.65); border-radius: 0 0 60% 60%; bottom: 35px; left: 50px; }
+    .face-mark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: rgba(135,49,49,.55); }
+    .face-mark.one { left: 80px; top: 76px; box-shadow: -39px 10px rgba(135,49,49,.44), 17px -19px rgba(135,49,49,.38), -9px 35px rgba(135,49,49,.38), 28px 43px rgba(135,49,49,.35); }
+    .after .face-mark { opacity: .35; }
+    .compare-tag { position: absolute; top: 12px; left: 12px; border-radius: 99px; padding: 6px 9px; background: rgba(255,255,255,.72); backdrop-filter: blur(5px); font-weight: 800; font-size: 11px; }
+    .compare-date { position: absolute; bottom: 12px; left: 12px; color: rgba(36,36,33,.7); font-size: 11px; font-weight: 700; }
+    .compare-selects { display: flex; flex-wrap: wrap; gap: 8px; }
+    select { appearance: none; border: 1px solid var(--line); background: var(--surface); padding: 9px 30px 9px 11px; border-radius: 9px; color: var(--ink); font-size: 12px; }
+    .compare-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 13px; }
+    .compare-metric { background: var(--paper); border-radius: 12px; padding: 12px; }
+    .compare-metric span { display: block; color: var(--muted); font-size: 11px; }
+    .compare-metric strong { display: block; font-family: Georgia, serif; font-size: 22px; margin-top: 6px; }
+    .compare-metric em { color: var(--sage-dark); font-size: 11px; font-style: normal; font-weight: 700; }
+    .slider-row { display: flex; align-items: center; gap: 11px; margin-top: 14px; color: var(--muted); font-size: 11px; }
+    input[type=range] { accent-color: var(--sage-dark); width: 100%; }
+    .lower-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; }
+    .overview-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin-top: 16px; }
+    .quick-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .quick-link { border: 1px solid var(--line); background: var(--paper); border-radius: 13px; padding: 13px; text-align: left; color: var(--ink); }
+    .quick-link:hover { border-color: var(--sage); background: var(--sage-pale); }
+    .quick-link strong { display: block; font-size: 13px; margin-bottom: 5px; }
+    .quick-link span { color: var(--muted); font-size: 11px; }
+    .marker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-top: 18px; }
+    .marker { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--surface); }
+    .marker-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .marker strong { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 25px; margin-top: 10px; }
+    .marker small { display: block; margin-top: 5px; color: var(--sage-dark); font-size: 11px; }
+    .camera-card { min-height: 320px; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #f5e7d7, #efe6db 52%, #e4e8dc); border: 1px dashed #c9c9b8; border-radius: 18px; position: relative; overflow: hidden; }
+    .camera-card.is-live { display: block; padding: 16px; background: #183f37; }
+    .camera-card video, .camera-card img { width: 100%; max-height: 340px; object-fit: cover; border-radius: 13px; background: #0d211d; }
+    .camera-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+    .camera-actions button, .camera-actions label { border: 0; border-radius: 999px; background: #fffaf2; color: var(--sage-dark); padding: 10px 14px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .camera-actions button:disabled { opacity: .45; cursor: not-allowed; }
+    .camera-status { min-height: 18px; text-align: center; margin-top: 9px; color: #cfe1ce; font-size: 11px; }
+    .language-picker { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 8px 12px; font-size: 12px; }
+    .camera-fab { position: fixed; right: 24px; bottom: 24px; z-index: 20; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--sage-dark); color: #fffaf2; box-shadow: 0 12px 25px rgba(31,80,68,.24); font-size: 21px; cursor: pointer; }
+    .camera-fab:hover { transform: translateY(-2px); }
+    .camera-modal { position: fixed; inset: 0; z-index: 30; display: none; place-items: center; padding: 22px; overflow-y: auto; background: rgba(20,38,33,.54); backdrop-filter: blur(7px); }
+    .camera-modal.open { display: grid; }
+    .camera-dialog { width: min(470px, 100%); max-height: calc(100vh - 44px); max-height: calc(100dvh - 44px); overflow-y: auto; padding: 18px; background: var(--surface); border-radius: 24px; box-shadow: 0 24px 65px rgba(0,0,0,.24); }
+    .camera-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .camera-dialog-head h3 { margin: 0; }
+    .camera-close { border: 0; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
+    .camera-preview { width: 100%; max-height: 58vh; max-height: 58dvh; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 16px; background: #172b25; }
+    .camera-stage { position: relative; }
+    .face-guide { position: absolute; inset: 9% 16%; border: 2px dashed rgba(255,250,242,.85); border-radius: 48% 48% 45% 45%; pointer-events: none; }
+    .face-guide span { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); width: max-content; color: #fffaf2; font-size: 11px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+    .camera-dialog-actions { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; background: var(--surface); }
+    .camera-dialog-actions button, .camera-dialog-actions label { flex: 1; border: 0; border-radius: 999px; padding: 11px 14px; text-align: center; background: var(--sage-dark); color: #fffaf2; font-weight: 700; cursor: pointer; }
+    .camera-dialog-actions button:disabled { opacity: .45; cursor: not-allowed; }
+    .camera-dialog-actions .secondary { background: var(--sage-pale); color: var(--sage-dark); }
+    .camera-dialog-status { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 10px 2px 0; }
+    .photo-adjustments { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+    .photo-adjustments[hidden] { display: none; }
+    .photo-adjustments-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; color: var(--sage-dark); }
+    .photo-adjustments label { display: grid; grid-template-columns: 70px 1fr 42px; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .photo-adjustments input[type="range"] { width: 100%; accent-color: var(--sage-dark); }
+    .photo-adjustments output { text-align: right; color: var(--sage-dark); font-weight: 700; }
+    .photo-date-field { display: grid; gap: 6px; margin: 0 0 12px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .photo-date-field input { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; background: var(--paper); color: var(--ink); font: inherit; }
+    @media (max-width: 600px) {
+      .camera-modal { place-items: start center; padding: 10px; }
+      .camera-dialog { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); padding: 14px; }
+      .camera-preview { max-height: 52vh; max-height: 52dvh; }
+      .camera-dialog-actions button, .camera-dialog-actions label { flex: 1 1 calc(50% - 8px); }
+    }
+    .camera-card:before { content: ""; position: absolute; width: 180px; height: 230px; border: 1px solid rgba(65,87,70,.22); border-radius: 50% 50% 46% 46%; }
+    .camera-card .camera-copy { z-index: 1; text-align: center; margin-top: 238px; }
+    .camera-copy strong { display: block; font-size: 14px; }
+    .camera-copy span { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; }
+    .scan-corner { position: absolute; width: 238px; height: 238px; border: 2px solid rgba(65,87,70,.5); border-radius: 50%; }
+    .analysis-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 16px; }
+    .product-card { display: grid; grid-template-columns: 72px 1fr auto; gap: 15px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); }
+    .product-card:first-of-type { border-top: 0; padding-top: 0; }
+    .bottle { height: 68px; width: 50px; border-radius: 12px 12px 9px 9px; background: #d9bc84; position: relative; margin-left: 8px; box-shadow: inset -8px 0 rgba(122,91,37,.12); }
+    .bottle:before { content: ""; width: 25px; height: 10px; position: absolute; left: 12px; top: -9px; background: #a58452; border-radius: 4px 4px 1px 1px; }
+    .bottle.pink { background: #e4b5a4; box-shadow: inset -8px 0 rgba(142,72,66,.1); }
+    .bottle.green { background: #a9b99d; box-shadow: inset -8px 0 rgba(54,88,62,.12); }
+    .product-copy strong { display: block; margin-bottom: 4px; }
+    .product-copy span { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .product-effect { text-align: right; }
+    .product-effect strong { display: block; color: var(--sage-dark); font-family: Georgia, serif; font-size: 24px; }
+    .product-effect span { color: var(--muted); font-size: 11px; }
+    .recommend { margin-top: 13px; padding: 12px 13px; background: var(--sage-pale); border-radius: 12px; color: var(--sage-dark); font-size: 12px; line-height: 1.45; }
+    .routine { background: var(--plum-pale); }
+    .routine-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .routine-group { margin-bottom: 18px; }
+    .routine-group > span { display: block; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 800; margin-bottom: 9px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 7px; }
+    .check { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.68); border: 1px solid rgba(143,120,144,.14); padding: 8px 9px; border-radius: 9px; color: #5d4b5d; font-size: 12px; }
+    .check input { accent-color: var(--plum); }
+    .routine .primary { background: var(--plum); box-shadow: none; margin-top: 2px; }
+    .report-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 24px; align-items: center; }
+    .report-score { display: flex; align-items: center; gap: 16px; }
+    .score-ring { width: 94px; height: 94px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--sage-dark) 79%, #e5e8e1 0); position: relative; }
+    .score-ring:after { content: ""; width: 70px; height: 70px; border-radius: 50%; background: var(--surface); position: absolute; }
+    .score-ring strong { font-family: Georgia, serif; z-index: 1; font-size: 28px; font-weight: 400; }
+    .report-score p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .report-score p strong { color: var(--ink); font-size: 14px; }
+    .report-bars { display: grid; gap: 12px; }
+    .report-bar { display: grid; grid-template-columns: 92px 1fr 40px; align-items: center; gap: 10px; font-size: 12px; }
+    .report-bar > span { color: var(--muted); }
+    .bar { height: 8px; border-radius: 8px; background: #ecebe5; overflow: hidden; }
+    .bar span { display: block; height: 100%; border-radius: inherit; background: var(--sage); }
+    .report-bar strong { text-align: right; font-size: 12px; }
+    .monthly-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 16px; }
+    .month-chart { height: 170px; }
+    .heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 15px; }
+    .heatmap i { aspect-ratio: 1; border-radius: 5px; background: #e4eee3; display: grid; place-items: center; font-size: 9px; color: transparent; }
+    .heatmap i:nth-child(3n) { background: #c9ddc5; }
+    .heatmap i:nth-child(5n) { background: #f1d7cd; }
+    .heatmap i:nth-child(7n) { background: #e9c0b0; }
+    .heatmap i:nth-child(11n), .heatmap i:nth-child(17n) { background: #f2e4b3; }
+    .heat-legend { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; margin-top: 10px; }
+    .heat-legend i { width: 12px; height: 12px; border-radius: 3px; background: #e4eee3; }
+    .heat-legend i:nth-of-type(2) { background: #c9ddc5; }
+    .heat-legend i:nth-of-type(3) { background: #f2e4b3; }
+    .heat-legend i:nth-of-type(4) { background: #e9c0b0; }
+    .optional-note { color: var(--muted); font-size: 12px; line-height: 1.55; margin-top: 8px; }
+    .lifestyle-form { margin-top: 17px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .lifestyle-form[hidden] { display: none; }
+    .lifestyle-form-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 14px; }
+    .lifestyle-form-head strong { font-size: 13px; }
+    .lifestyle-form-head span { color: var(--muted); font-size: 11px; }
+    .lifestyle-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .lifestyle-field { display: grid; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .lifestyle-field input { width: 100%; accent-color: var(--sage-dark); }
+    .lifestyle-field output { color: var(--ink); font-size: 13px; font-weight: 800; }
+    .lifestyle-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px; }
+    .compare-visual { height: 300px; border-radius: 15px; position: relative; overflow: hidden; background: linear-gradient(140deg, #e6e0d9, #f7e9dc 58%, #e8d4c6); }
+    .compare-layer { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+    .compare-layer.after-layer { background: linear-gradient(140deg, #dbe6de, #f2ecdc 58%, #dfcdbb); clip-path: inset(0 0 0 52%); }
+    .compare-layer .compare-tag { z-index: 2; }
+    .compare-layer .compare-date { z-index: 2; }
+    @media (max-width: 640px) { .lifestyle-fields { grid-template-columns: 1fr; } .lifestyle-form-head { display: block; } }
+    .lifestyle-list { display: grid; gap: 10px; margin-top: 17px; }
+    .life-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .life-row:last-child { border-bottom: 0; }
+    .life-label { display: flex; align-items: center; gap: 9px; }
+    .life-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--sage); }
+    .life-dot.warn { background: var(--peach); }
+    .life-dot.neutral { background: var(--yellow); }
+    .life-value { color: var(--muted); font-size: 12px; }
+    .footer-note { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 11px; margin-top: 24px; padding: 0 4px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 12px 17px; border-radius: 99px; font-size: 12px; opacity: 0; pointer-events: none; transition: .25s ease; box-shadow: 0 8px 25px rgba(0,0,0,.17); }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 980px) { .app { padding: 24px 20px 35px; } .nav { gap: 16px; margin-right: 18px; } .main-grid, .lower-grid, .monthly-grid, .overview-grid, .analysis-layout { grid-template-columns: 1fr; } .marker-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .topbar { margin-bottom: 28px; align-items: start; } .nav { order: 3; width: 100%; overflow-x: auto; gap: 15px; margin: 19px 0 0; border-top: 1px solid var(--line); padding-top: 11px; } .topbar { flex-wrap: wrap; } .profile { margin-left: auto; } .language-picker { max-width: 100%; } .hero { display: block; padding: 28px 22px; border-radius: 28px; } .hero .primary { margin-top: 22px; } .kpis { grid-template-columns: repeat(2, 1fr); } .panel { padding: 18px; } .compare-grid, .report-grid { grid-template-columns: 1fr; } .compare-metrics { grid-template-columns: repeat(2, 1fr); } .marker-grid { grid-template-columns: repeat(2, 1fr); } .quick-links { grid-template-columns: 1fr; } .camera-fab { right: 15px; bottom: 15px; width: 48px; height: 48px; } .footer-note { display: block; line-height: 1.6; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"></div><div class="brand-copy"><strong>cont.Beauty</strong><small>AI 皮肤健康追踪</small></div></div>
+      <nav class="nav" aria-label="主导航">
+        <button class="active" data-target="overview" type="button">▦ 总览</button><button data-target="analysis" type="button">▣ 测肤</button><button data-target="trends" type="button">⌁ 趋势</button><button data-target="compare" type="button">⌘ 比较</button><button data-target="care" type="button">◯ 保养</button><button data-target="reports" type="button">▤ 周报</button><button data-target="life" type="button">♡ 生活</button>
+      </nav>
+      <div class="profile"><select class="language-picker" id="languageSelect" aria-label="Language"><option value="en">English</option><option value="zh">华语</option><option value="bm">BM</option></select><span class="muted">12 day streak</span><div class="avatar">M</div></div>
+    </header>
+
+    <section class="section-view active" id="view-overview" data-view="overview">
+      <section class="hero">
+        <div class="hero-copy"><div class="eyebrow">7 月 18 日 · 周六 肤况</div><h1>今天的肌肤状态</h1><p>固定光线与角度拍摄，让每天的变化变得清晰可见。</p></div>
+        <button class="primary" id="analysisBtn" type="button"><span>✦</span> AI 测肤</button>
+      </section>
+
+      <section class="kpis" aria-label="肌肤摘要">
+        <article class="kpi"><div class="kpi-head"><span class="kpi-label">目前肤况分数</span><span class="kpi-icon">✦</span></div><div class="kpi-value">79<span style="font: 400 15px Inter, sans-serif; color:var(--muted)"> / 100</span></div><div class="kpi-note"><span class="delta">↑ 9.7%</span> 较上月</div></article>
+        <article class="kpi"><div class="kpi-head"><span class="kpi-label">月度改善</span><span class="kpi-icon">↗</span></div><div class="kpi-value">9<span style="font: 400 15px Inter, sans-serif; color:var(--muted)"> %</span></div><div class="kpi-note"><span class="delta">趋势持续向好</span></div></article>
+        <article class="kpi"><div class="kpi-head"><span class="kpi-label">连续追踪</span><span class="kpi-icon">♨</span></div><div class="kpi-value">12 <span style="font: 400 15px Inter, sans-serif; color:var(--muted)">天</span></div><div class="kpi-note"><span class="delta">再坚持 6 天</span> 达到最佳</div></article>
+        <article class="kpi"><div class="kpi-head"><span class="kpi-label">最佳肤况日</span><span class="kpi-icon">♙</span></div><div class="kpi-value" style="font-size:29px">7/18</div><div class="kpi-note">Skin score <span class="delta">86 / 100</span></div></article>
+      </section>
+
+      <section class="overview-grid">
+        <article class="panel"><div class="panel-head"><div><h2>今日 AI 洞察</h2><p class="muted">根据最近 5 天的测肤记录生成</p></div><span class="eyebrow">已更新</span></div><p style="font-family:Georgia,serif;font-size:22px;line-height:1.35;max-width:500px">痘痘连续 5 天减少，整体肤况稳定向好。</p><p class="muted" style="line-height:1.6;margin-top:10px">水分较昨日提升 8%，但双颊泛红略有增加。今晚建议加强保湿，暂时避免叠加刺激性成分。</p><div class="quick-links"><button class="quick-link" data-go="analysis" type="button"><strong>📸 完成今日测肤</strong><span>约 30 秒 · 固定角度自拍</span></button><button class="quick-link" data-go="trends" type="button"><strong>查看我的趋势</strong><span>7 个皮肤指标可切换</span></button><button class="quick-link" data-go="care" type="button"><strong>记录今日保养</strong><span>勾选今天实际使用的产品</span></button></div></article>
+        <article class="panel"><div class="panel-head"><div><h2>状态摘要</h2><p class="muted">今天的主要指标</p></div><span class="delta">↑ 稳定改善</span></div><div class="report-bars"><div class="report-bar"><span>水分</span><div class="bar"><span style="width:78%"></span></div><strong>良好</strong></div><div class="report-bar"><span>泛红</span><div class="bar"><span style="width:42%;background:var(--peach)"></span></div><strong>注意</strong></div><div class="report-bar"><span>出油</span><div class="bar"><span style="width:68%"></span></div><strong>稳定</strong></div><div class="report-bar"><span>纹理</span><div class="bar"><span style="width:74%"></span></div><strong>改善</strong></div></div></article>
+      </section>
+    </section>
+
+    <section class="section-view" id="view-analysis" data-view="analysis">
+      <div class="section-head"><div><h2>每日测肤</h2><p class="muted">上传一张固定光线、固定角度的自拍，AI 会自动完成 11 项分析。</p></div><span class="eyebrow">今日 · 7/22</span></div>
+      <div class="analysis-layout">
+        <article class="panel"><div class="camera-card"><div class="scan-corner"></div><div class="camera-copy"><strong>点击上传今日自拍</strong><span>正面 · 自然光 · 不戴眼镜</span><button class="primary" id="uploadBtn" type="button" style="margin-top:15px">＋ 上传照片</button></div></div><div class="recommend" style="margin-top:14px">✦ <strong>拍摄提示：</strong>保持脸部居中，避免滤镜和强光，AI 才能更准确地比较每日变化。</div></article>
+        <article class="panel"><div class="panel-head"><div><h2>AI Analysis</h2><p class="muted">上次分析 · 今天 08:42 · 光线一致</p></div><span class="delta">79 / 100</span></div><div class="marker-grid"><div class="marker"><div class="marker-top"><span>Acne</span><span>●</span></div><strong>14</strong><small>↓ 42% · 改善</small></div><div class="marker"><div class="marker-top"><span>严重程度</span><span>●</span></div><strong>轻度</strong><small>较上周稳定</small></div><div class="marker"><div class="marker-top"><span>泛红</span><span>●</span></div><strong>38%</strong><small style="color:var(--peach)">↑ 双颊注意</small></div><div class="marker"><div class="marker-top"><span>出油</span><span>●</span></div><strong>58%</strong><small>↓ 24% · 稳定</small></div><div class="marker"><div class="marker-top"><span>水分</span><span>●</span></div><strong>72%</strong><small>↑ 8% · 良好</small></div><div class="marker"><div class="marker-top"><span>毛孔</span><span>●</span></div><strong>47%</strong><small>↓ 逐渐改善</small></div><div class="marker"><div class="marker-top"><span>色斑</span><span>●</span></div><strong>24%</strong><small>保持稳定</small></div><div class="marker"><div class="marker-top"><span>黑眼圈</span><span>●</span></div><strong>31%</strong><small>较昨日持平</small></div><div class="marker"><div class="marker-top"><span>细纹</span><span>●</span></div><strong>32%</strong><small>轻微改善</small></div><div class="marker"><div class="marker-top"><span>纹理</span><span>●</span></div><strong>74%</strong><small>↑ 12% · 更平滑</small></div><div class="marker"><div class="marker-top"><span>肤色均匀</span><span>●</span></div><strong>81%</strong><small>↑ 整体均匀</small></div><div class="marker"><div class="marker-top"><span>Overall</span><span>✦</span></div><strong>79</strong><small>↑ 9.7% · 很好</small></div></div></article>
+      </div>
+    </section>
+
+    <section class="section-view" id="view-trends" data-view="trends">
+    <section class="main-grid">
+      <article class="panel">
+        <div class="panel-head"><div><h2>皮肤趋势</h2><p class="muted" id="trendSubtitle">过去 30 天，整体肤况分数持续上升。</p></div><button class="ghost" type="button" id="rangeBtn">30 天⌄</button></div>
+        <div class="trend-toolbar" role="toolbar" aria-label="趋势指标"><button class="metric-button active" data-metric="score" type="button">总分</button><button class="metric-button" data-metric="acne" type="button">痘痘</button><button class="metric-button" data-metric="oil" type="button">出油</button><button class="metric-button" data-metric="redness" type="button">泛红</button><button class="metric-button" data-metric="pore" type="button">毛孔</button><button class="metric-button" data-metric="wrinkles" type="button">细纹</button><button class="metric-button" data-metric="texture" type="button">纹理</button></div>
+        <div class="chart-wrap"><svg class="chart-svg" id="trendChart" viewBox="0 0 760 260" role="img" aria-label="皮肤趋势图"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#9bb49d" stop-opacity=".45"/><stop offset="100%" stop-color="#9bb49d" stop-opacity="0"/></linearGradient></defs><g id="grid"></g><path id="area" class="chart-area"></path><path id="line" class="chart-line"></path><g id="dots"></g><g id="axis"></g></svg></div>
+        <div class="chart-caption"><span>6/23</span><span>今天 · 7/22</span></div>
+      </article>
+      <aside class="panel insight"><div class="eyebrow">✦ AI 洞察 · 今天</div><h2>一点点变化，正在累积。</h2><p>痘痘已经连续 5 天减少。肌肤水分较昨日提升 8%，但双颊泛红略有增加。</p><div class="insight-rule"></div><div class="insight-stat"><span>痘痘趋势</span><strong>−42%</strong></div><div class="mini-bar"><span style="width:76%"></span></div><div class="insight-stat" style="margin-top:16px"><span>水分</span><strong>+8%</strong></div><div class="mini-bar"><span style="width:63%"></span></div><button class="ghost" type="button" id="insightBtn">查看完整分析 →</button></aside>
+    </section>
+    </section>
+
+    <section class="section-view" id="view-compare" data-view="compare"><section class="section"><div class="section-head"><div><h2>前后对比</h2><p class="muted">选择两个日期，直接查看肌肤变化。</p></div><div class="compare-selects"><select id="beforeDate" aria-label="对比开始日期"><option>6/23 · Day 1</option><option>7/1 · Day 9</option><option>7/10 · Day 18</option></select><span style="align-self:center;color:var(--muted)">→</span><select id="afterDate" aria-label="对比结束日期"><option>7/22 · 今天</option><option>7/18 · 最佳日</option><option>7/15 · Day 23</option></select></div></div>
+      <div class="panel"><div class="compare-visual" id="compareVisual"><div class="compare-layer before-layer"><span class="compare-tag">BEFORE</span><div class="face"><i class="face-mark one"></i></div><span class="compare-date" id="beforeVisualDate">Jun 23 · Score 64</span></div><div class="compare-layer after-layer" id="afterStage"><span class="compare-tag">AFTER</span><div class="face"><i class="face-mark one"></i></div><span class="compare-date" id="afterVisualDate">Jul 22 · Score 79</span></div></div><div class="compare-metrics"><div class="compare-metric"><span>Acne</span><strong>−42%</strong><em>improved</em></div><div class="compare-metric"><span>Redness</span><strong>−18%</strong><em>improved</em></div><div class="compare-metric"><span>Texture</span><strong>+12%</strong><em>more even</em></div><div class="compare-metric"><span>Oiliness</span><strong>−24%</strong><em>stabilized</em></div></div><div class="slider-row"><span id="beforeSliderLabel">Before</span><input id="compareSlider" type="range" min="0" max="100" value="52" aria-label="Before and after comparison position"><span id="afterSliderLabel">After</span><span id="sliderValue">52%</span></div></div>
+    </section></section>
+
+    <section class="section-view" id="view-care" data-view="care"><section class="section lower-grid">
+      <article class="panel"><div class="panel-head"><div><h2>护肤品疗效</h2><p class="muted">把产品使用记录和皮肤变化关联起来。</p></div><button class="ghost" type="button" id="productBtn">＋ 添加产品</button></div><div class="product-card"><div class="bottle"></div><div class="product-copy"><strong>Retinol 0.3%</strong><span>7 月 3 日开始 · 已使用 14 天</span><span class="delta">AI 判断可信度：高</span></div><div class="product-effect"><strong>−18%</strong><span>痘痘</span></div></div><div class="product-card"><div class="bottle pink"></div><div class="product-copy"><strong>Niacinamide 10%</strong><span>6 月 25 日开始 · 已使用 22 天</span><span class="delta">建议继续使用</span></div><div class="product-effect"><strong>+12%</strong><span>纹理</span></div></div><div class="product-card"><div class="bottle green"></div><div class="product-copy"><strong>Barrier moisturizer</strong><span>最近 21 天使用了 17 天</span><span style="color:var(--peach);font-size:12px;font-weight:700">干燥仍需要关注</span></div><div class="product-effect"><strong>+8%</strong><span>水分</span></div></div><div class="recommend">✦ <strong>AI 建议：</strong>维 A 醇每周使用 3 晚，并在同晚搭配保湿霜。</div></article>
+      <article class="panel routine"><div class="routine-title"><div><h2>记录今日保养</h2><p class="muted">只勾选今天实际使用的产品。</p></div><span class="viz-badge" style="background:rgba(255,255,255,.7);color:var(--plum)">7/22</span></div><div class="routine-group"><span>早间</span><div class="checks"><label class="check"><input type="checkbox" checked> 洁面</label><label class="check"><input type="checkbox" checked> 维生素 C</label><label class="check"><input type="checkbox" checked> 防晒</label></div></div><div class="routine-group"><span>晚间</span><div class="checks"><label class="check"><input type="checkbox" checked> 维 A 醇</label><label class="check"><input type="checkbox"> 保湿霜</label><label class="check"><input type="checkbox"> 精华</label></div></div><button class="primary" id="routineBtn" type="button">保存今日保养</button></article>
+    </section></section>
+
+    <section class="section-view" id="view-reports" data-view="reports"><section class="section"><div class="section-head"><div><h2>每周皮肤报告</h2><p class="muted">7 月 15 日 – 7 月 21 日 · 本周概览</p></div><button class="ghost" id="shareBtn" type="button">↗ 分享报告</button></div><article class="panel report-grid"><div class="report-score"><div class="score-ring"><strong>79</strong></div><p id="reportSummary"><strong>本周状态很好</strong><br>Skin score 从 <b>72 → 79</b><br><span class="delta">+9.7% 改善</span></p></div><div class="report-bars"><div class="report-bar"><span>最大改善</span><div class="bar"><span style="width:82%"></span></div><strong>痘痘</strong></div><div class="report-bar"><span>同步改善</span><div class="bar"><span style="width:62%"></span></div><strong>纹理</strong></div><div class="report-bar"><span>需要关注</span><div class="bar"><span style="width:38%;background:var(--peach)"></span></div><strong>干燥</strong></div></div></article></section>
+
+    <section class="section"><div class="section-head"><div><h2>月度进展</h2><p class="muted">查看整个月的皮肤变化和测肤规律。</p></div><button class="ghost" type="button">2024 年 7 月⌄</button></div><div class="monthly-grid"><article class="panel"><div class="panel-head"><div><h3>Skin score 趋势</h3><p class="muted">30 天平均分数</p></div><span class="delta">↑ 9.7%</span></div><svg class="chart-svg month-chart" viewBox="0 0 760 170" role="img" aria-label="月度皮肤分数趋势"><path d="M0 138 C45 136, 62 128, 106 130 S165 119, 207 124 S267 110, 310 112 S367 97, 415 104 S477 91, 522 89 S586 76, 630 81 S700 57, 760 44" fill="none" stroke="#667b68" stroke-width="3" stroke-linecap="round"/><path d="M0 138 C45 136, 62 128, 106 130 S165 119, 207 124 S267 110, 310 112 S367 97, 415 104 S477 91, 522 89 S586 76, 630 81 S700 57, 760 44 L760 170 L0 170Z" fill="url(#areaFill)" opacity=".35"/><line x1="0" x2="760" y1="145" y2="145" stroke="#e9e8e2"/><line x1="0" x2="760" y1="95" y2="95" stroke="#e9e8e2"/><text x="4" y="161" fill="#98988f" font-size="11">6/23</text><text x="720" y="161" fill="#98988f" font-size="11">7/22</text></svg></article><article class="panel"><div class="panel-head"><div><h3>测肤日历</h3><p class="muted">绿色代表肤况较好的日子</p></div><span class="delta">21 / 30 天</span></div><div class="heatmap" id="heatmap" aria-label="测肤日历"></div><div class="heat-legend"><span>需要关注</span><i></i><i></i><i></i><i></i><span>状态很好</span></div></article></div></section></section>
+
+    <section class="section-view" id="view-life" data-view="life"><section class="section"><div class="section-head"><div><h2>生活方式</h2><p class="muted">睡眠、压力和喝水，也会改变你的皮肤状态。</p><p class="optional-note" id="lifeOptionalNote">Optional — your daily skin check works without lifestyle data. Add it only if you want more personalized insights.</p></div><button class="primary" id="lifestyleBtn" type="button">＋ Add optional context</button></div><article class="panel"><div class="lifestyle-list"><div class="life-row"><div class="life-label"><i class="life-dot warn"></i><strong>睡眠</strong></div><span class="life-value">6 小时 12 分 · 低于你的 7 小时平均</span></div><div class="life-row"><div class="life-label"><i class="life-dot neutral"></i><strong>压力</strong></div><span class="life-value">中等 · 本周已记录 3 天</span></div><div class="life-row"><div class="life-label"><i class="life-dot"></i><strong>喝水</strong></div><span class="life-value">今天 1.8L · 进度正常</span></div></div><div class="lifestyle-form" id="lifestyleForm" hidden><div class="lifestyle-form-head"><strong id="lifestyleFormTitle">Add context (optional)</strong><span id="lifestyleFormHint">This helps AI find patterns; you can skip it.</span></div><div class="lifestyle-fields"><label class="lifestyle-field"><span id="sleepFieldLabel">Sleep</span><output id="sleepOutput">7 h</output><input id="sleepInput" type="range" min="0" max="12" step="0.5" value="7"></label><label class="lifestyle-field"><span id="stressFieldLabel">Stress</span><output id="stressOutput">Medium</output><input id="stressInput" type="range" min="1" max="3" step="1" value="2"></label><label class="lifestyle-field"><span id="waterFieldLabel">Water</span><output id="waterOutput">1.8 L</output><input id="waterInput" type="range" min="0" max="4" step="0.1" value="1.8"></label></div><div class="lifestyle-actions"><button class="ghost" id="skipLifestyle" type="button">Skip for now</button><button class="primary" id="saveLifestyle" type="button">Save optional context</button></div></div></article></section></section>
+
+    <div class="footer-note"><span>Last AI analysis · Today, 08:42 · consistent lighting detected</span><span>Demo data · photo analysis and database sync are ready for API integration</span></div>
+  </main>
+  <button class="camera-fab" id="cameraFab" type="button" aria-label="Open camera" title="Take today's skin photo">📷</button>
+  <div class="camera-modal" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+    <div class="camera-dialog">
+      <div class="camera-dialog-head"><h3 id="cameraTitle">拍摄今日肌肤照片</h3><button class="camera-close" id="cameraClose" type="button" aria-label="Close camera">×</button></div>
+      <label class="photo-date-field"><span id="photoDateLabel">Check-in date</span><input id="photoDate" type="date" /></label>
+      <div class="camera-stage"><video class="camera-preview" id="cameraVideo" autoplay playsinline muted></video><canvas class="camera-preview" id="cameraCanvas" hidden></canvas><img class="camera-preview" id="cameraPreview" alt="Captured skin selfie preview" hidden><div class="face-guide"><span id="frameHint">Fit your face inside the guide · minimum 1080 px short side</span></div></div>
+      <div class="photo-adjustments" id="photoAdjustments" hidden>
+        <div class="photo-adjustments-head"><span id="photoAdjustTitle">Adjust photo</span><button class="ghost" id="resetPhotoBtn" type="button">Reset</button></div>
+        <label><span id="photoZoomLabel">Zoom</span><input id="photoZoom" type="range" min="100" max="180" value="100" step="1"><output id="photoZoomValue">100%</output></label>
+      </div>
+      <div class="camera-dialog-actions"><button id="startCameraBtn" type="button">Open camera</button><button id="captureBtn" class="secondary" type="button" disabled>Capture</button><label class="secondary" id="uploadLabel" for="photoInput">Upload<input id="photoInput" type="file" accept="image/*" capture="user" hidden></label><button id="analyzeCapturedBtn" type="button" disabled>Analyze with AI</button></div>
+      <p class="camera-dialog-status" id="cameraStatus">请保持正面、自然光、脸部居中。移动设备也可以直接上传或调用前置相机。</p>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+  <script>
+    const metricData = {
+      score: { label: '总分', values: [64,66,67,68,69,70,70,72,71,73,74,73,75,76,75,77,76,78,77,79,78,79,80,81,80,82,81,83,82,79], min: 60, max: 90, suffix: '/ 100', copy: '过去 30 天，整体肤况分数持续上升。' },
+      acne: { label: '痘痘', values: [31,30,29,31,28,27,28,26,27,25,24,25,23,22,23,21,22,20,21,19,20,18,17,18,16,17,15,15,14,14], min: 0, max: 35, suffix: ' 个', copy: '痘痘已经连续 5 天减少。' },
+      oil: { label: '出油', values: [78,76,79,75,76,73,74,72,73,71,72,70,69,70,68,67,68,66,67,65,64,65,63,62,62,61,60,60,59,58], min: 50, max: 85, suffix: '%', copy: '调整保养后，出油情况正在逐渐稳定。' },
+      redness: { label: '泛红', values: [54,52,53,51,50,49,50,48,47,48,46,45,46,44,43,44,42,43,41,42,40,41,39,38,39,37,38,36,37,38], min: 25, max: 60, suffix: '%', copy: '整体泛红改善，但今天双颊有轻微波动。' },
+      pore: { label: '毛孔', values: [66,65,64,63,64,62,61,62,60,59,60,58,57,58,56,55,56,54,53,54,52,53,51,50,50,49,48,49,48,47], min: 35, max: 70, suffix: '%', copy: '毛孔可见度正在逐渐降低。' },
+      wrinkles: { label: '细纹', values: [42,42,41,42,41,40,40,39,40,39,38,38,37,38,37,36,37,36,35,35,34,35,34,33,34,33,32,33,32,32], min: 25, max: 48, suffix: '%', copy: '细纹状态稳定，并有轻微改善。' },
+      texture: { label: '纹理', values: [58,59,60,59,61,62,61,63,62,64,63,65,64,66,65,67,66,68,67,69,68,70,69,71,70,72,71,73,72,74], min: 45, max: 80, suffix: '% 均匀', copy: '纹理是本月改善最明显的指标之一。' }
+    };
+    const chart = document.getElementById('trendChart');
+    const ns = 'http://www.w3.org/2000/svg';
+    const metricCopy = {
+      en: { score:'Your daily score is trending upward over the last 30 days.', acne:'Acne has reduced for 5 consecutive days.', oil:'Oil secretion is stabilizing after your routine changes.', redness:'Redness is improving overall, with a small cheek flare today.', pore:'Pore visibility is gradually becoming less pronounced.', wrinkles:'Fine-line appearance is steady with a gentle improvement.', texture:'Texture is your second strongest improving marker this month.' },
+      zh: { score:'过去 30 天，整体肤况分数持续上升。', acne:'痘痘已经连续 5 天减少。', oil:'调整保养后，出油情况正在逐渐稳定。', redness:'整体泛红改善，但今天双颊有轻微波动。', pore:'毛孔可见度正在逐渐降低。', wrinkles:'细纹状态稳定，并有轻微改善。', texture:'纹理是本月改善最明显的指标之一。' },
+      bm: { score:'Skor harian anda meningkat sepanjang 30 hari lalu.', acne:'Jerawat berkurang selama 5 hari berturut-turut.', oil:'Pengeluaran minyak semakin stabil selepas perubahan rutin.', redness:'Kemerahan bertambah baik secara keseluruhan dengan sedikit perubahan pada pipi hari ini.', pore:'Keterlihatan pori semakin berkurang.', wrinkles:'Garis halus stabil dengan sedikit peningkatan.', texture:'Tekstur ialah antara penanda yang paling meningkat bulan ini.' }
+    };
+    function drawChart(key) {
+      const data = metricData[key], W = 760, H = 260, left = 30, right = 10, top = 12, bottom = 26;
+      const x = i => left + i * (W-left-right)/(data.values.length-1);
+      const y = v => top + (data.max-v)*(H-top-bottom)/(data.max-data.min);
+      const points = data.values.map((v,i) => `${x(i)},${y(v)}`).join(' ');
+      const areaPoints = `${left},${H-bottom} ${points} ${x(data.values.length-1)},${H-bottom}`;
+      document.getElementById('line').setAttribute('d', `M ${points.replaceAll(' ', ' L ')}`);
+      document.getElementById('area').setAttribute('d', `M ${areaPoints.replaceAll(' ', ' L ')}`);
+      document.getElementById('grid').innerHTML = '';
+      document.getElementById('axis').innerHTML = '';
+      document.getElementById('dots').innerHTML = '';
+      [0, .25, .5, .75, 1].forEach((p, i) => {
+        const yy = top + p*(H-top-bottom), line = document.createElementNS(ns,'line'); line.setAttribute('x1',left); line.setAttribute('x2',W-right); line.setAttribute('y1',yy); line.setAttribute('y2',yy); line.setAttribute('class','chart-grid'); document.getElementById('grid').appendChild(line);
+        const label = document.createElementNS(ns,'text'); label.setAttribute('x','0'); label.setAttribute('y',yy+4); label.setAttribute('class','chart-axis'); label.textContent = Math.round(data.max - p*(data.max-data.min)); document.getElementById('axis').appendChild(label);
+      });
+      [0, 7, 14, 21, 29].forEach((i) => { const label = document.createElementNS(ns,'text'); label.setAttribute('x',x(i)); label.setAttribute('y',H-5); label.setAttribute('text-anchor', i === 0 ? 'start' : i === 29 ? 'end' : 'middle'); label.setAttribute('class','chart-axis'); label.textContent = ['6/23','6/30','7/7','7/14','7/22'][[0,7,14,21,29].indexOf(i)]; document.getElementById('axis').appendChild(label); });
+      data.values.forEach((v,i) => { if (i % 4 !== 0 && i !== data.values.length-1) return; const dot = document.createElementNS(ns,'circle'); dot.setAttribute('cx',x(i)); dot.setAttribute('cy',y(v)); dot.setAttribute('r',i === data.values.length-1 ? 5 : 3.5); dot.setAttribute('class',`chart-dot ${i === data.values.length-1 ? 'last' : ''}`); dot.setAttribute('aria-label',`${data.label}: ${v} ${data.suffix}`); document.getElementById('dots').appendChild(dot); });
+      const selectedLanguage = document.getElementById('languageSelect')?.value || 'en';
+      document.getElementById('trendSubtitle').textContent = metricCopy[selectedLanguage]?.[key] || data.copy;
+    }
+    drawChart('score');
+    document.getElementById('heatmap').innerHTML = Array.from({ length: 30 }, (_, i) => `<i aria-label="July ${i + 1}">${i + 1}</i>`).join('');
+    document.querySelectorAll('.metric-button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.metric-button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); drawChart(btn.dataset.metric); }));
+    const toast = document.getElementById('toast');
+    function showToast(message) { toast.textContent = message; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2500); }
+    function setView(target) {
+      document.querySelectorAll('[data-view]').forEach(view => view.classList.toggle('active', view.dataset.view === target));
+      document.querySelectorAll('.nav button').forEach(btn => btn.classList.toggle('active', btn.dataset.target === target));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    const runtimeCopy = {
+      en: { analysisComplete:'Analysis complete', selfieSaved:'Today’s selfie is saved. Your score is 79.', routineSaved:'Routine saved — AI will compare it with tomorrow’s skin markers.', reportCopied:'Weekly report link copied to clipboard.', productReady:'Product capture flow ready — upload a label or bottle photo.', fullAnalysis:'Full AI analysis includes all 11 skin markers.', range:'Range selector: 7 days · 30 days · 3 months', savedLifestyle:'Optional context saved. AI can use it to spot patterns over time.', openCamera:'Open camera', capture:'Capture', upload:'Upload', cameraUnavailable:'Camera access is unavailable here. Use Upload to choose a photo or open this page on localhost/HTTPS.', cameraReady:'Camera ready · Keep your face centered and tap Capture.', permissionDenied:'Camera permission was not granted. You can still use Upload.', captured:'Photo captured and prepared for AI analysis.', selected:'Selected', preparing:'Preparing photo for AI analysis…', ready:'ready for AI analysis.' },
+      zh: { analysisComplete:'分析完成', selfieSaved:'今天的自拍已保存，当前分数为 79。', routineSaved:'今日保养已保存，AI 会和明天的皮肤指标继续比较。', reportCopied:'周报链接已复制。', productReady:'产品记录已打开，可以上传产品标签或瓶身照片。', fullAnalysis:'完整 AI 分析包含全部 11 项皮肤指标。', range:'时间范围：7 天 · 30 天 · 3 个月', savedLifestyle:'可选资料已保存，AI 会随着时间帮助你发现规律。', openCamera:'打开相机', capture:'拍照', upload:'上传照片', cameraUnavailable:'当前环境无法使用相机。请使用上传，或在 localhost / HTTPS 页面打开。', cameraReady:'相机已准备好 · 保持脸部居中后点击拍照。', permissionDenied:'相机权限未开启，仍然可以使用上传照片。', captured:'照片已拍好，并已准备好进行 AI 分析。', selected:'已选择', preparing:'正在准备照片进行 AI 分析……', ready:'可以开始 AI 分析。' },
+      bm: { analysisComplete:'Analisis selesai', selfieSaved:'Swafoto hari ini disimpan. Skor anda ialah 79.', routineSaved:'Rutin disimpan — AI akan membandingkannya dengan penanda kulit esok.', reportCopied:'Pautan laporan mingguan telah disalin.', productReady:'Aliran produk sedia — muat naik label atau foto botol.', fullAnalysis:'Analisis AI penuh merangkumi 11 penanda kulit.', range:'Pilihan tempoh: 7 hari · 30 hari · 3 bulan', savedLifestyle:'Konteks pilihan disimpan. AI boleh mencari corak dari semasa ke semasa.', openCamera:'Buka kamera', capture:'Ambil foto', upload:'Muat naik', cameraUnavailable:'Akses kamera tidak tersedia di sini. Gunakan Upload atau buka halaman melalui localhost/HTTPS.', cameraReady:'Kamera sedia · Letakkan wajah di tengah dan tekan Capture.', permissionDenied:'Kebenaran kamera tidak diberikan. Anda masih boleh menggunakan Upload.', captured:'Foto telah diambil dan disediakan untuk analisis AI.', selected:'Dipilih', preparing:'Foto sedang disediakan untuk analisis AI…', ready:'sedia untuk analisis AI.' }
+    };
+    Object.assign(runtimeCopy.en, { analyze:'Analyze with AI', sending:'Sending photo to AI…', analysisSaved:'YouCam analysis complete.', backendMissing:'Start the Python backend first.', apiError:'AI analysis failed' });
+    Object.assign(runtimeCopy.zh, { analyze:'使用 AI 分析', sending:'正在上传照片给 AI…', analysisSaved:'YouCam 分析完成。', backendMissing:'请先启动 Python backend。', apiError:'AI 分析失败' });
+    Object.assign(runtimeCopy.bm, { analyze:'Analisis dengan AI', sending:'Foto sedang dihantar kepada AI…', analysisSaved:'Analisis YouCam selesai.', backendMissing:'Mulakan Python backend dahulu.', apiError:'Analisis AI gagal' });
+    Object.assign(runtimeCopy.en, { frameHint:'Fit your face inside the guide · minimum 1080 px short side', lowResolution:'Camera output is below 1080 px. The photo will be enlarged before analysis.', cameraReady:'Camera ready · face guide and minimum resolution detected.' });
+    Object.assign(runtimeCopy.zh, { frameHint:'请把脸放在框内 · 短边至少 1080 像素', lowResolution:'当前相机短边低于 1080 像素，请使用高分辨率相机或上传照片。', cameraReady:'相机已准备好 · 已开启脸部取景框和最低分辨率检查。' });
+    Object.assign(runtimeCopy.bm, { frameHint:'Letakkan wajah dalam panduan · sisi pendek minimum 1080 piksel', lowResolution:'Output kamera kurang daripada 1080 piksel. Foto akan dibesarkan sebelum analisis.', cameraReady:'Kamera sedia · panduan wajah dan semakan resolusi minimum diaktifkan.' });
+    const photoControlCopy = {
+      en: { title: 'Adjust photo', zoom: 'Zoom', reset: 'Reset', date: 'Check-in date' },
+      zh: { title: '调整照片', zoom: '放大 / 缩小', reset: '重置', date: '测肤日期' },
+      bm: { title: 'Laraskan foto', zoom: 'Zum', reset: 'Set semula', date: 'Tarikh semakan' }
+    };
+    const lifestyleCopy = {
+      en: { note:'Optional — your daily skin check works without lifestyle data. Add it only if you want more personalized insights.', button:'＋ Add optional context', title:'Add context (optional)', hint:'This helps AI find patterns; you can skip it.', sleep:'Sleep', stress:'Stress', water:'Water', skip:'Skip for now', save:'Save optional context', medium:'Medium', hours:'h', liters:'L' },
+      zh: { note:'可选资料 — 不填写生活习惯也可以完成每日测肤。愿意的话，加入后能帮助 AI 提供更贴合你的洞察。', button:'＋ 添加可选资料', title:'添加生活资料（可选）', hint:'帮助 AI 找出规律，也可以直接跳过。', sleep:'睡眠', stress:'压力', water:'喝水', skip:'暂时跳过', save:'保存可选资料', medium:'中等', hours:'小时', liters:'升' },
+      bm: { note:'Pilihan — semakan kulit harian tetap boleh dibuat tanpa data gaya hidup. Tambah jika anda mahu pandangan yang lebih peribadi.', button:'＋ Tambah konteks pilihan', title:'Tambah konteks (pilihan)', hint:'Ini membantu AI mencari corak; anda boleh langkau.', sleep:'Tidur', stress:'Tekanan', water:'Air', skip:'Langkau dahulu', save:'Simpan konteks pilihan', medium:'Sederhana', hours:'j', liters:'L' }
+    };
+    const staticCopy = {
+      en: { range:'30 days⌄', compareMetrics:['Acne','Redness','Texture','Oiliness'], beforeSlider:'Before', afterSlider:'After', beforeDate:'Jun 23 · Skin score 64', afterDate:'Jul 22 · Skin score 79', routineGroups:['Morning','Night'], routine:['Cleanser','Vitamin C','Sunscreen','Retinol','Moisturizer','Serum'], reportSummary:['Very good week','Skin score','+9.7% improvement'], monthChart:'Skin score trend', monthAverage:'30-day average', calendarTitle:'Check-in calendar', calendarNote:'Green indicates better skin days', heatNeed:'Needs attention', heatGood:'Looking good', monthRange:'July 2024⌄' },
+      zh: { range:'30 天⌄', compareMetrics:['痘痘','泛红','纹理','出油'], beforeSlider:'之前', afterSlider:'之后', beforeDate:'6 月 23 日 · 肤况分数 64', afterDate:'7 月 22 日 · 肤况分数 79', routineGroups:['早间','晚间'], routine:['洁面','维生素 C','防晒','维 A 醇','保湿霜','精华'], reportSummary:['本周状态很好','肤况分数','+9.7% 改善'], monthChart:'肤况分数趋势', monthAverage:'30 天平均分数', calendarTitle:'测肤日历', calendarNote:'绿色代表肤况较好的日子', heatNeed:'需要关注', heatGood:'状态很好', monthRange:'2024 年 7 月⌄' },
+      bm: { range:'30 hari⌄', compareMetrics:['Jerawat','Kemerahan','Tekstur','Minyak'], beforeSlider:'Sebelum', afterSlider:'Selepas', beforeDate:'23 Jun · Skor kulit 64', afterDate:'22 Julai · Skor kulit 79', routineGroups:['Pagi','Malam'], routine:['Pencuci','Vitamin C','Pelindung matahari','Retinol','Pelembap','Serum'], reportSummary:['Minggu yang sangat baik','Skor kulit','+9.7% peningkatan'], monthChart:'Trend skor kulit', monthAverage:'Purata 30 hari', calendarTitle:'Kalendar semakan', calendarNote:'Hijau menunjukkan hari kulit yang lebih baik', heatNeed:'Perlu perhatian', heatGood:'Keadaan baik', monthRange:'Julai 2024⌄' }
+    };
+    function currentLanguage() { return document.getElementById('languageSelect')?.value || 'en'; }
+    function runtime(key) { return runtimeCopy[currentLanguage()]?.[key] || runtimeCopy.en[key] || key; }
+    function lifeCopy() { return lifestyleCopy[currentLanguage()] || lifestyleCopy.en; }
+    document.getElementById('analysisBtn').addEventListener('click', e => { e.currentTarget.innerHTML = `<span>✓</span> ${runtime('analysisComplete')}`; showToast(runtime('selfieSaved')); });
+    document.getElementById('routineBtn').addEventListener('click', () => showToast(runtime('routineSaved')));
+    document.getElementById('shareBtn').addEventListener('click', () => showToast(runtime('reportCopied')));
+    document.getElementById('productBtn').addEventListener('click', () => showToast(runtime('productReady')));
+    document.getElementById('insightBtn').addEventListener('click', () => showToast(runtime('fullAnalysis')));
+    document.getElementById('uploadBtn').addEventListener('click', openCamera);
+    document.getElementById('compareSlider').addEventListener('input', e => { const value = e.target.value; document.getElementById('sliderValue').textContent = `${value}%`; document.getElementById('afterStage').style.clipPath = `inset(0 0 0 ${value}%)`; });
+    document.getElementById('rangeBtn').addEventListener('click', () => showToast(runtime('range')));
+    document.querySelectorAll('.nav button').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.target)));
+    document.querySelectorAll('.quick-link').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.go)));
+
+    const languageText = {
+      zh: { brand: 'AI 皮肤健康追踪', profile: '连续 12 天', nav: { overview: '▦ 总览', analysis: '▣ 测肤', trends: '⌁ 趋势', compare: '⌘ 比较', care: '◯ 保养', reports: '▤ 周报', life: '♡ 生活' }, heroEyebrow: '7 月 18 日 · 周六 肤况', heroTitle: '今天的肌肤状态', heroTip: '固定光线与角度拍摄，让每天的变化变得清晰可见。', analysis: '✦ AI 测肤', cameraTitle: '拍摄今日肌肤照片', cameraStatus: '请保持正面、自然光、脸部居中。移动设备也可以直接上传或调用前置相机。', headings: { overview: '今天的肌肤状态', analysis: '每日测肤', trends: '皮肤趋势', compare: '前后对比', care: '护肤品疗效', reports: '每周皮肤报告', life: '生活方式' } },
+      en: { brand: 'AI skin health tracking', profile: '12 day streak', nav: { overview: '▦ Overview', analysis: '▣ Skin check', trends: '⌁ Trends', compare: '⌘ Compare', care: '◯ Routine', reports: '▤ Reports', life: '♡ Lifestyle' }, heroEyebrow: 'July 18 · Saturday skin check', heroTitle: 'Today’s skin status', heroTip: 'Use the same light and angle so every daily change is easier to see.', analysis: '✦ AI skin check', cameraTitle: 'Take today’s skin photo', cameraStatus: 'Face forward, use even light, and keep your face centered. On mobile, Upload can open the front camera.', headings: { overview: 'Today’s skin status', analysis: 'Daily skin check', trends: 'Skin trends', compare: 'Before / after', care: 'Product efficacy', reports: 'Weekly skin report', life: 'Lifestyle' } },
+      bm: { brand: 'Jejak kesihatan kulit AI', profile: 'rentetan 12 hari', nav: { overview: '▦ Ringkasan', analysis: '▣ Analisis kulit', trends: '⌁ Trend', compare: '⌘ Banding', care: '◯ Rutin', reports: '▤ Laporan', life: '♡ Gaya hidup' }, heroEyebrow: '18 Julai · Semakan kulit Sabtu', heroTitle: 'Keadaan kulit hari ini', heroTip: 'Gunakan cahaya dan sudut yang sama supaya perubahan harian lebih jelas.', analysis: '✦ Semakan kulit AI', cameraTitle: 'Ambil foto kulit hari ini', cameraStatus: 'Pandang ke hadapan, gunakan cahaya sekata dan letakkan wajah di tengah. Di telefon, Upload boleh membuka kamera hadapan.', headings: { overview: 'Keadaan kulit hari ini', analysis: 'Semakan kulit harian', trends: 'Trend kulit', compare: 'Sebelum / selepas', care: 'Keberkesanan produk', reports: 'Laporan kulit mingguan', life: 'Gaya hidup' } }
+    };
+    const fullLanguageText = {
+      en: { kpiLabels:['Current skin score','Monthly improvement','Check-in streak','Best skin day'], kpiNotes:['↑ 9.7% vs. last month','Trend continues upward','Best: 18 days','Skin score 86 / 100'], overviewHeadings:['Today’s AI insight','Status summary'], overviewSubtitles:['Generated from your last 5 skin checks','Today’s key markers'], quickStrong:['📸 Complete today’s skin check','View my trends','Log today’s routine'], quickSpan:['About 30 sec · fixed-angle selfie','7 skin markers available','Check off products actually used'], analysisCopy:['Take today’s selfie','Front-facing · natural light · no glasses','＋ Upload photo'], trendButtons:['Skin score','Acne','Oiliness','Redness','Pore size','Wrinkles','Texture'], compareCopy:['Choose two dates to see your change.','Before','After','improved','improved','more even','stabilized'], careHeadings:['Product efficacy','Log today’s routine'], reportBars:['Biggest improvement','Also improved','Needs attention'], lifeLabels:['Sleep','Stress','Hydration'], lifeValues:['6h 12m · below your 7h average','Medium · 3 logged days this week','1.8L today · on track'], footer:['Last AI analysis · Today, 08:42 · consistent lighting detected','Demo data · photo analysis and database sync are ready for API integration'] },
+      zh: { kpiLabels:['目前肤况分数','月度改善','连续追踪','最佳肤况日'], kpiNotes:['↑ 9.7% 较上月','趋势持续向好','最佳：18 天','Skin score 86 / 100'], overviewHeadings:['今日 AI 洞察','状态摘要'], overviewSubtitles:['根据最近 5 天的测肤记录生成','今天的主要指标'], quickStrong:['📸 完成今日测肤','查看我的趋势','记录今日保养'], quickSpan:['约 30 秒 · 固定角度自拍','7 个皮肤指标可切换','勾选今天实际使用的产品'], analysisCopy:['点击拍摄今日自拍','正面 · 自然光 · 不戴眼镜','＋ 上传照片'], trendButtons:['总分','痘痘','出油','泛红','毛孔','细纹','纹理'], compareCopy:['选择两个日期，直接查看肌肤变化。','之前','之后','改善','改善','更均匀','更稳定'], careHeadings:['护肤品疗效','记录今日保养'], reportBars:['最大改善','同步改善','需要关注'], lifeLabels:['睡眠','压力','喝水'], lifeValues:['6 小时 12 分 · 低于你的 7 小时平均','中等 · 本周已记录 3 天','今天 1.8L · 进度正常'], footer:['最后一次 AI 分析 · 今天 08:42 · 已检测到一致光线','演示数据 · 接入 API 后会自动替换为真实分析结果'] },
+      bm: { kpiLabels:['Skor kulit semasa','Peningkatan bulanan','Rentetan semakan','Hari kulit terbaik'], kpiNotes:['↑ 9.7% berbanding bulan lalu','Trend terus meningkat','Terbaik: 18 hari','Skor kulit 86 / 100'], overviewHeadings:['Pandangan AI hari ini','Ringkasan status'], overviewSubtitles:['Dijana daripada 5 semakan kulit terakhir','Penanda utama hari ini'], quickStrong:['📸 Lengkapkan semakan hari ini','Lihat trend saya','Log rutin hari ini'], quickSpan:['Kira-kira 30 saat · swafoto sudut tetap','7 penanda kulit tersedia','Tanda produk yang benar-benar digunakan'], analysisCopy:['Ambil swafoto hari ini','Hadapan · cahaya semula jadi · tanpa cermin mata','＋ Muat naik foto'], trendButtons:['Skor kulit','Jerawat','Minyak','Kemerahan','Pori','Kedutan','Tekstur'], compareCopy:['Pilih dua tarikh untuk melihat perubahan.','Sebelum','Selepas','bertambah baik','bertambah baik','lebih sekata','lebih stabil'], careHeadings:['Keberkesanan produk','Log rutin hari ini'], reportBars:['Peningkatan terbesar','Turut meningkat','Perlu perhatian'], lifeLabels:['Tidur','Tekanan','Hidrasi'], lifeValues:['6j 12m · bawah purata 7j','Sederhana · 3 hari direkod minggu ini','1.8L hari ini · mengikut sasaran'], footer:['Analisis AI terakhir · Hari ini, 08:42 · cahaya konsisten dikesan','Data demo · analisis sebenar akan menggantikannya selepas API disambungkan'] }
+    };
+    const pageLanguageText = {
+      en: { insight:['Acne has reduced for 5 consecutive days; your overall skin condition is stable and improving.','Hydration is up 8% from yesterday, while cheek redness is slightly higher. Focus on barrier support tonight.'], statusLabels:['Hydration','Redness','Oiliness','Texture'], statusValues:['Good','Watch','Stable','Improving'], analysis:['AI Analysis','Last analysis · Today 08:42 · consistent lighting detected','Photo tip: keep your face centered and avoid filters or harsh light.'], markers:['Acne','Severity','Redness','Oiliness','Moisture','Pore','Pigmentation','Dark circle','Wrinkles','Texture','Skin tone evenness','Overall'], trend:['Your daily score is trending upward over the last 30 days.','✦ AI insight · today','Small changes are adding up.','Acne has decreased for 5 consecutive days. Hydration is up 8%; cheek redness is slightly higher today.','Acne trend','Hydration','View full analysis →'], compare:['See how your skin changed between two check-ins.',['Jun 23 · Day 1','Jul 1 · Day 9','Jul 10 · Day 18'],['Jul 22 · Today','Jul 18 · Best day','Jul 15 · Day 23']], care:['Product-linked changes from your logged routine.',['Started Jul 3 · 14 days of use','Started Jun 25 · 22 days of use','Used on 17 of the last 21 days'],['AI confidence: high','Recommend continue','Dryness remains a watch area'],'keep retinol at 3 nights per week and pair it with moisturizer on the same nights.'], reports:['July 15 – July 21 · Your week at a glance.','Monthly progress','Average score · 30 days','Check-in calendar','A calmer pattern is a good pattern.'], life:['Lifestyle signals that may be shaping your skin.','6h 12m · below your 7h average','Medium · 3 logged days this week','1.8L today · on track'], footer:['Last AI analysis · Today, 08:42 · consistent lighting detected','Demo data · photo analysis and database sync are ready for API integration'] },
+      zh: { insight:['痘痘连续 5 天减少，整体肤况稳定向好。','水分较昨日提升 8%，但双颊泛红略有增加。今晚建议加强屏障保湿。'], statusLabels:['水分','泛红','出油','纹理'], statusValues:['良好','注意','稳定','改善'], analysis:['AI 分析','上次分析 · 今天 08:42 · 已检测到一致光线','拍摄提示：保持脸部居中，避免滤镜和强光。'], markers:['痘痘','严重程度','泛红','出油','水分','毛孔','色斑','黑眼圈','细纹','纹理','肤色均匀','总分'], trend:['过去 30 天，整体肤况分数持续上升。','✦ AI 洞察 · 今天','一点点变化，正在累积。','痘痘已经连续 5 天减少。水分提升 8%，双颊泛红今天略有波动。','痘痘趋势','水分','查看完整分析 →'], compare:['查看两个测肤日期之间的变化。',['6/23 · 第 1 天','7/1 · 第 9 天','7/10 · 第 18 天'],['7/22 · 今天','7/18 · 最佳日','7/15 · 第 23 天']], care:['根据产品使用记录查看皮肤变化。',['7 月 3 日开始 · 14 天','6 月 25 日开始 · 22 天','最近 21 天使用了 17 天'],['AI 判断可信度：高','建议继续使用','干燥仍需要关注'],'维 A 醇每周使用 3 晚，并在同晚搭配保湿霜。'], reports:['7 月 15 日 – 7 月 21 日 · 本周概览','月度进展','30 天平均分数','测肤日历','绿色代表肤况较好的日子。'], life:['睡眠、压力和喝水，也会改变你的皮肤状态。','6 小时 12 分 · 低于你的 7 小时平均','中等 · 本周已记录 3 天','今天 1.8L · 进度正常'], footer:['最后一次 AI 分析 · 今天 08:42 · 已检测到一致光线','演示数据 · 接入 API 后会自动替换为真实分析结果'] },
+      bm: { insight:['Jerawat berkurang selama 5 hari berturut-turut; keadaan kulit keseluruhan stabil dan bertambah baik.','Hidrasi meningkat 8% daripada semalam, tetapi kemerahan pipi sedikit lebih tinggi. Sokong lapisan pelindung malam ini.'], statusLabels:['Hidrasi','Kemerahan','Minyak','Tekstur'], statusValues:['Baik','Perhatian','Stabil','Meningkat'], analysis:['Analisis AI','Analisis terakhir · Hari ini 08:42 · cahaya konsisten dikesan','Petua foto: letakkan wajah di tengah dan elakkan penapis atau cahaya kuat.'], markers:['Jerawat','Tahap','Kemerahan','Minyak','Hidrasi','Pori','Pigmentasi','Lingkaran gelap','Kedutan','Tekstur','Keserataan tona','Keseluruhan'], trend:['Skor harian anda meningkat sepanjang 30 hari lalu.','✦ Pandangan AI · hari ini','Perubahan kecil sedang terkumpul.','Jerawat berkurang selama 5 hari. Hidrasi meningkat 8%; kemerahan pipi sedikit lebih tinggi hari ini.','Trend jerawat','Hidrasi','Lihat analisis penuh →'], compare:['Lihat perubahan kulit antara dua semakan.',['23/6 · Hari 1','1/7 · Hari 9','10/7 · Hari 18'],['22/7 · Hari ini','18/7 · Hari terbaik','15/7 · Hari 23']], care:['Perubahan yang dipautkan kepada rutin anda.',['Mula 3 Julai · 14 hari','Mula 25 Jun · 22 hari','Digunakan 17 daripada 21 hari'],['Keyakinan AI: tinggi','Syor teruskan','Kulit kering perlu perhatian'],'gunakan retinol 3 malam seminggu dan padankan dengan pelembap pada malam yang sama.'], reports:['15 Julai – 21 Julai · Gambaran minggu ini','Kemajuan bulanan','Skor purata · 30 hari','Kalendar semakan','Hari hijau menunjukkan keadaan kulit yang lebih baik.'], life:['Isyarat gaya hidup yang mungkin mempengaruhi kulit anda.','6j 12m · bawah purata 7j','Sederhana · 3 hari direkod minggu ini','1.8L hari ini · mengikut sasaran'], footer:['Analisis AI terakhir · Hari ini, 08:42 · cahaya konsisten dikesan','Data demo · analisis sebenar akan menggantikannya selepas API disambungkan'] }
+    };
+    function setTextList(selector, values) { document.querySelectorAll(selector).forEach((node, index) => { if (values[index] !== undefined) node.textContent = values[index]; }); }
+    function applyLanguage(lang) {
+      const t = languageText[lang] || languageText.zh;
+      const f = fullLanguageText[lang] || fullLanguageText.en;
+      const p = pageLanguageText[lang] || pageLanguageText.en;
+      const s = staticCopy[lang] || staticCopy.en;
+      const pc = photoControlCopy[lang] || photoControlCopy.en;
+      document.getElementById('photoAdjustTitle').textContent = pc.title;
+      document.getElementById('photoZoomLabel').textContent = pc.zoom;
+      document.getElementById('resetPhotoBtn').textContent = pc.reset;
+      document.getElementById('photoDateLabel').textContent = pc.date;
+      document.querySelector('.brand-copy small').textContent = t.brand;
+      document.querySelector('.profile .muted').textContent = t.profile;
+      document.querySelectorAll('.nav button').forEach(btn => { btn.textContent = t.nav[btn.dataset.target]; });
+      document.querySelector('#view-overview .hero .eyebrow').textContent = t.heroEyebrow;
+      document.querySelector('#view-overview .hero h1').textContent = t.heroTitle;
+      document.querySelector('#view-overview .hero p').textContent = t.heroTip;
+      document.querySelector('#analysisBtn').innerHTML = `<span>✦</span> ${t.analysis}`;
+      document.querySelector('#view-analysis .section-head h2').textContent = t.headings.analysis;
+      document.querySelector('#view-trends .panel-head h2').textContent = t.headings.trends;
+      document.querySelector('#view-compare h2').textContent = t.headings.compare;
+      document.querySelector('#view-care h2').textContent = t.headings.care;
+      document.querySelector('#view-reports h2').textContent = t.headings.reports;
+      document.querySelector('#view-life h2').textContent = t.headings.life;
+      document.title = `cont.Beauty · ${t.headings.overview}`;
+      setTextList('#view-overview .kpi-label', f.kpiLabels);
+      setTextList('#view-overview .kpi-note', f.kpiNotes);
+      setTextList('#view-overview .overview-grid h2', f.overviewHeadings);
+      setTextList('#view-overview .overview-grid .panel-head p', f.overviewSubtitles);
+      setTextList('#view-overview .quick-link strong', f.quickStrong);
+      setTextList('#view-overview .quick-link span', f.quickSpan);
+      setTextList('#view-analysis .camera-copy strong', [f.analysisCopy[0]]);
+      setTextList('#view-analysis .camera-copy span', [f.analysisCopy[1]]);
+      setTextList('#view-analysis #uploadBtn', [f.analysisCopy[2]]);
+      setTextList('#view-trends .metric-button', f.trendButtons);
+      setTextList('#view-compare .section-head p', [f.compareCopy[0]]);
+      setTextList('#view-compare .compare-tag', [f.compareCopy[1], f.compareCopy[2]]);
+      setTextList('#view-compare .compare-metric em', f.compareCopy.slice(3));
+      setTextList('#view-compare .compare-metric > span', s.compareMetrics);
+      setTextList('#beforeVisualDate', [s.beforeDate]);
+      setTextList('#afterVisualDate', [s.afterDate]);
+      setTextList('#beforeSliderLabel', [s.beforeSlider]);
+      setTextList('#afterSliderLabel', [s.afterSlider]);
+      document.getElementById('rangeBtn').textContent = s.range;
+      setTextList('#view-care .routine-group > span', s.routineGroups);
+      document.querySelectorAll('#view-care .check').forEach((node, index) => { const textNode = [...node.childNodes].find(child => child.nodeType === 3 && child.textContent.trim()); if (textNode && s.routine[index]) textNode.textContent = ` ${s.routine[index]}`; });
+      document.getElementById('reportSummary').innerHTML = `<strong>${s.reportSummary[0]}</strong><br>${s.reportSummary[1]} <b>72 → 79</b><br><span class="delta">${s.reportSummary[2]}</span>`;
+      setTextList('#view-reports .monthly-grid .panel-head h3', [s.monthChart, s.calendarTitle]);
+      setTextList('#view-reports .monthly-grid .panel-head p', [s.monthAverage, s.calendarNote]);
+      setTextList('#view-reports .heat-legend span', [s.heatNeed, s.heatGood]);
+      const monthButton = document.querySelector('#view-reports > .section:nth-of-type(2) .section-head button');
+      if (monthButton) monthButton.textContent = s.monthRange;
+      setTextList('#view-care .panel-head h2', f.careHeadings);
+      setTextList('#view-reports .report-bar > span', f.reportBars);
+      setTextList('#view-life .life-label strong', f.lifeLabels);
+      setTextList('#view-life .life-value', f.lifeValues);
+      setTextList('.footer-note span', f.footer);
+      setTextList('#view-overview .overview-grid article:first-child > p', p.insight);
+      setTextList('#view-overview .overview-grid article:nth-child(2) .report-bar > span', p.statusLabels);
+      setTextList('#view-overview .overview-grid article:nth-child(2) .report-bar > strong', p.statusValues);
+      setTextList('#view-analysis .panel-head h2', [p.analysis[0]]);
+      setTextList('#view-analysis .panel-head p', [p.analysis[1]]);
+      setTextList('#view-analysis .recommend', [p.analysis[2]]);
+      setTextList('#view-analysis .marker-top > span:first-child', p.markers);
+      setTextList('#view-trends .panel-head .muted', [p.trend[0]]);
+      setTextList('#view-trends .insight .eyebrow', [p.trend[1]]);
+      setTextList('#view-trends .insight h2', [p.trend[2]]);
+      setTextList('#view-trends .insight p', [p.trend[3]]);
+      setTextList('#view-trends .insight-stat span', [p.trend[4], p.trend[5]]);
+      setTextList('#view-trends .insight button', [p.trend[6]]);
+      setTextList('#view-compare .section-head p', [p.compare[0]]);
+      setTextList('#beforeDate option', p.compare[1]);
+      setTextList('#afterDate option', p.compare[2]);
+      const routineNote = lang === 'en' ? 'Check only the products you actually used today.' : lang === 'zh' ? '只勾选今天实际使用的产品。' : 'Tanda hanya produk yang benar-benar digunakan hari ini.';
+      setTextList('#view-care .panel-head p', [p.care[0], routineNote]);
+      setTextList('#view-care .product-copy span:first-of-type', p.care[1]);
+      setTextList('#view-care .product-copy span:nth-of-type(2)', p.care[2]);
+      setTextList('#view-care .recommend', [`✦ AI recommendation: ${p.care[3]}`]);
+      setTextList('#view-reports .section-head p', [p.reports[0], p.reports[2]]);
+      setTextList('#view-reports .section-head h2', [t.headings.reports, p.reports[1]]);
+      setTextList('#view-reports .monthly-grid .panel-head p', [p.reports[2], p.reports[4]]);
+      setTextList('#view-life .section-head p', [p.life[0]]);
+      setTextList('#view-life .life-value', p.life.slice(1));
+      const life = lifeCopy();
+      document.getElementById('lifeOptionalNote').textContent = life.note;
+      document.getElementById('lifestyleBtn').textContent = life.button;
+      document.getElementById('lifestyleFormTitle').textContent = life.title;
+      document.getElementById('lifestyleFormHint').textContent = life.hint;
+      document.getElementById('sleepFieldLabel').textContent = life.sleep;
+      document.getElementById('stressFieldLabel').textContent = life.stress;
+      document.getElementById('waterFieldLabel').textContent = life.water;
+      document.getElementById('skipLifestyle').textContent = life.skip;
+      document.getElementById('saveLifestyle').textContent = life.save;
+      document.querySelector('#cameraTitle').textContent = t.cameraTitle;
+      document.querySelector('#cameraStatus').textContent = t.cameraStatus;
+      document.getElementById('startCameraBtn').textContent = runtime('openCamera');
+      document.getElementById('captureBtn').textContent = runtime('capture');
+      document.getElementById('uploadLabel').childNodes[0].textContent = runtime('upload');
+      document.getElementById('analyzeCapturedBtn').textContent = runtime('analyze');
+      document.getElementById('frameHint').textContent = runtime('frameHint');
+      document.getElementById('cameraFab').setAttribute('aria-label', runtime('openCamera'));
+      document.getElementById('cameraFab').setAttribute('title', runtime('openCamera'));
+      document.getElementById('languageSelect').value = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang === 'bm' ? 'ms' : 'en';
+    }
+    document.getElementById('languageSelect').addEventListener('change', e => applyLanguage(e.target.value));
+    applyLanguage('en');
+
+    const lifestyleForm = document.getElementById('lifestyleForm');
+    const sleepInput = document.getElementById('sleepInput');
+    const stressInput = document.getElementById('stressInput');
+    const waterInput = document.getElementById('waterInput');
+    function updateLifestyleOutputs() {
+      const life = lifeCopy();
+      document.getElementById('sleepOutput').textContent = `${sleepInput.value} ${life.hours}`;
+      document.getElementById('stressOutput').textContent = stressInput.value === '1' ? (currentLanguage() === 'en' ? 'Low' : currentLanguage() === 'zh' ? '低' : 'Rendah') : stressInput.value === '3' ? (currentLanguage() === 'en' ? 'High' : currentLanguage() === 'zh' ? '高' : 'Tinggi') : life.medium;
+      document.getElementById('waterOutput').textContent = `${waterInput.value} ${life.liters}`;
+    }
+    document.getElementById('lifestyleBtn').addEventListener('click', () => { lifestyleForm.hidden = !lifestyleForm.hidden; if (!lifestyleForm.hidden) updateLifestyleOutputs(); });
+    [sleepInput, stressInput, waterInput].forEach(input => input.addEventListener('input', updateLifestyleOutputs));
+    document.getElementById('skipLifestyle').addEventListener('click', () => { lifestyleForm.hidden = true; });
+    document.getElementById('saveLifestyle').addEventListener('click', () => { lifestyleForm.hidden = true; showToast(runtime('savedLifestyle')); });
+
+    const cameraModal = document.getElementById('cameraModal');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const cameraCanvas = document.getElementById('cameraCanvas');
+    const cameraPreview = document.getElementById('cameraPreview');
+    const cameraStatus = document.getElementById('cameraStatus');
+    const captureBtn = document.getElementById('captureBtn');
+    const photoInput = document.getElementById('photoInput');
+    const analyzeCapturedBtn = document.getElementById('analyzeCapturedBtn');
+    const photoAdjustments = document.getElementById('photoAdjustments');
+    const photoZoom = document.getElementById('photoZoom');
+    const photoZoomValue = document.getElementById('photoZoomValue');
+    const resetPhotoBtn = document.getElementById('resetPhotoBtn');
+    const photoDate = document.getElementById('photoDate');
+    let cameraStream = null;
+    const MIN_SHORT_SIDE = 1080;
+    let capturedPhoto = null;
+    let editableImage = null;
+    let editableFileName = 'skin-selfie.jpg';
+    const todayLocal = new Date();
+    const todayLocalString = `${todayLocal.getFullYear()}-${String(todayLocal.getMonth() + 1).padStart(2, '0')}-${String(todayLocal.getDate()).padStart(2, '0')}`;
+    photoDate.max = todayLocalString;
+    photoDate.value = todayLocalString;
+    function scaledSize(width, height) {
+      const scale = Math.max(1, MIN_SHORT_SIDE / Math.min(width, height));
+      return { width: Math.ceil(width * scale), height: Math.ceil(height * scale) };
+    }
+    function renderEditablePhoto() {
+      if (!editableImage) return;
+      const size = scaledSize(editableImage.naturalWidth, editableImage.naturalHeight);
+      const zoom = Number(photoZoom.value) / 100;
+      cameraCanvas.width = size.width;
+      cameraCanvas.height = size.height;
+      const context = cameraCanvas.getContext('2d');
+      context.fillStyle = '#172b25';
+      context.fillRect(0, 0, size.width, size.height);
+      const drawWidth = size.width * zoom;
+      const drawHeight = size.height * zoom;
+      context.drawImage(editableImage, (size.width - drawWidth) / 2, (size.height - drawHeight) / 2, drawWidth, drawHeight);
+      cameraCanvas.hidden = false;
+      cameraVideo.hidden = true;
+      cameraPreview.hidden = true;
+      photoAdjustments.hidden = false;
+      photoZoomValue.textContent = `${photoZoom.value}%`;
+      cameraCanvas.toBlob(blob => {
+        if (!blob) return;
+        capturedPhoto = new File([blob], editableFileName, { type: 'image/jpeg' });
+        analyzeCapturedBtn.disabled = false;
+      }, 'image/jpeg', .92);
+    }
+    function loadEditablePhoto(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = () => {
+          editableImage = image;
+          editableFileName = file.name || 'skin-selfie.jpg';
+          photoZoom.value = '100';
+          renderEditablePhoto();
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read the image.')); };
+        image.src = url;
+      });
+    }
+    photoZoom.addEventListener('input', renderEditablePhoto);
+    resetPhotoBtn.addEventListener('click', () => { photoZoom.value = '100'; renderEditablePhoto(); });
+    function stopCamera() { if (cameraStream) { cameraStream.getTracks().forEach(track => track.stop()); cameraStream = null; } cameraVideo.srcObject = null; captureBtn.disabled = true; }
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cameraStatus.textContent = runtime('cameraUnavailable'); return; }
+      try {
+        stopCamera();
+        const highResolutionConstraints = { video: { facingMode: { ideal: 'user' }, width: { ideal: 1920, min: 1080 }, height: { ideal: 1080, min: 1080 } }, audio: false };
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia(highResolutionConstraints);
+        } catch (constraintError) {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'user' } }, audio: false });
+        }
+        cameraVideo.srcObject = cameraStream;
+        cameraVideo.hidden = false;
+        cameraPreview.hidden = true;
+        if (cameraVideo.readyState < 1) await new Promise(resolve => { cameraVideo.onloadedmetadata = resolve; });
+        const shortSide = Math.min(cameraVideo.videoWidth, cameraVideo.videoHeight);
+        captureBtn.disabled = !cameraVideo.videoWidth;
+        cameraStatus.textContent = shortSide < MIN_SHORT_SIDE ? runtime('lowResolution') : runtime('cameraReady');
+      } catch (error) { cameraStatus.textContent = runtime('permissionDenied'); }
+    }
+    function openCamera() { cameraModal.classList.add('open'); startCamera(); }
+    function closeCamera() { stopCamera(); cameraModal.classList.remove('open'); }
+    document.getElementById('cameraFab').addEventListener('click', openCamera);
+    document.getElementById('cameraClose').addEventListener('click', closeCamera);
+    document.getElementById('startCameraBtn').addEventListener('click', startCamera);
+    cameraModal.addEventListener('click', e => { if (e.target === cameraModal) closeCamera(); });
+    captureBtn.addEventListener('click', () => {
+      if (!cameraVideo.videoWidth) return;
+      const sourceWidth = cameraVideo.videoWidth;
+      const sourceHeight = cameraVideo.videoHeight;
+      const size = scaledSize(sourceWidth, sourceHeight);
+      cameraCanvas.width = size.width; cameraCanvas.height = size.height;
+      cameraCanvas.getContext('2d').drawImage(cameraVideo, 0, 0, size.width, size.height);
+      cameraCanvas.toBlob(blob => { capturedPhoto = new File([blob], 'skin-selfie.jpg', { type: 'image/jpeg' }); cameraPreview.src = URL.createObjectURL(blob); cameraPreview.hidden = false; cameraVideo.hidden = true; analyzeCapturedBtn.disabled = false; cameraStatus.textContent = runtime('captured'); stopCamera(); }, 'image/jpeg', .92);
+    });
+    photoInput.addEventListener('change', async e => { const file = e.target.files[0]; if (!file) return; cameraStatus.textContent = runtime('preparing'); try { await loadEditablePhoto(file); cameraStatus.textContent = `${runtime('selected')}: ${file.name} · ${runtime('ready')}`; stopCamera(); } catch (error) { cameraStatus.textContent = error.message; } });
+    function applyLiveScores(scores) {
+      const markerIndexes = { acne: 0, pore: 5, wrinkle: 8, texture: 9 };
+      const markers = document.querySelectorAll('#view-analysis .marker');
+      Object.entries(scores || {}).forEach(([key, value]) => {
+        const marker = markers[markerIndexes[key]];
+        if (!marker || typeof value !== 'number') return;
+        marker.querySelector('strong').textContent = Math.round(value);
+        marker.querySelector('small').textContent = 'YouCam AI result';
+      });
+    }
+    analyzeCapturedBtn.addEventListener('click', async () => {
+      if (!capturedPhoto) return;
+      if (!window.dermaApi) { cameraStatus.textContent = runtime('backendMissing'); return; }
+      analyzeCapturedBtn.disabled = true;
+      cameraStatus.textContent = runtime('sending');
+      try {
+        const result = await window.dermaApi.analyzeSkinPhoto(capturedPhoto, photoDate.value || todayLocalString);
+        applyLiveScores(result.scores);
+        cameraStatus.textContent = runtime('analysisSaved');
+        showToast(runtime('analysisSaved'));
+      } catch (error) {
+        cameraStatus.textContent = `${runtime('apiError')}: ${error.message}`;
+        analyzeCapturedBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
