@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+youcam/
+
+# Secrets
+.env
+backend/.env
+.streamlit/secrets.toml
+
+# Local tools and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local prototype backup and workspace metadata
+outputs/
+work/
+.agents/
+.codex/
